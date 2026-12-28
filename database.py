@@ -5,7 +5,7 @@ from pathlib import Path
 # Veritabani dosyasinin yolu
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "database" / "araclar.db"
-
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 def baglanti_olustur():
     """Veritabanina baglanti olusturur."""
@@ -207,4 +207,51 @@ def tum_araclari_temizle():
     finally:
         conn.close()
 
+def veritabani_olustur():
+    conn = baglanti_olustur()
+    cursor = conn.cursor()
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS araclar (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            marka TEXT,
+            model TEXT,
+            yil INTEGER,
+            kilometre INTEGER,
+            yakit_turu TEXT,
+            vites_turu TEXT,
+            motor_hacmi REAL,
+            fiyat REAL,
+            aciklama TEXT
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS ekspertiz (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            arac_id INTEGER,
+            hasar_durumu TEXT,
+            degisen_parca TEXT,
+            boya_durumu TEXT,
+            ekspertiz_notu TEXT,
+            dogrulandi INTEGER,
+            FOREIGN KEY (arac_id) REFERENCES araclar(id)
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS bakimlar (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            arac_id INTEGER,
+            bakim_tarihi TEXT,
+            bakim_aciklamasi TEXT,
+            maliyet REAL,
+            FOREIGN KEY (arac_id) REFERENCES araclar(id)
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+veritabani_olustur()
